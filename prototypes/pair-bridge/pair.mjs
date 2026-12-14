@@ -12,7 +12,7 @@ import {
   unlink,
 } from './scripts/router.mjs';
 import { check, publish } from './scripts/store.mjs';
-import { thread, question, policy, decision } from './scripts/dialog.mjs';
+import { thread, question, policy, decision, resolve } from './scripts/dialog.mjs';
 import { connect, tickOpenCode, opencodeBound } from './scripts/opencode.mjs';
 
 const help = [
@@ -22,6 +22,7 @@ const help = [
   'node pair.mjs <本机名> handoff --text "功能简述" | handoff --file 已核对的文件',
   'node pair.mjs <本机名> question <交接或此前消息ID> --text "具体疑点" | thread ID',
   'node pair.mjs <本机名> policy [manual|auto 分钟数] | approve 交接ID | start 交接ID',
+  'node pair.mjs <本机名> resolve 答复ID（提问方确认解决） | accept 交接ID（验收人确认）',
   'node pair.mjs <本机名> reply ID --file 文件路径 | reply ID --text 简短答复',
   'node pair.mjs <本机名> link-opencode http://127.0.0.1:4096 ses_原会话ID 项目绝对路径',
   'node pair.mjs <本机名> watch | once | unlink | retry ID',
@@ -40,7 +41,8 @@ async function run([name, cmd, ...args]) {
   if (cmd === 'question' && args.length === 3) return print(question(p, a, args.slice(1)));
   if (cmd === 'thread' && args.length === 1) return print(thread(p, a));
   if (cmd === 'policy' && args.length <= 2) return print(policy(p, ...args));
-  if (['approve', 'start'].includes(cmd) && args.length === 1) return print(decision(p, a, cmd));
+  if (['approve', 'start', 'accept'].includes(cmd) && args.length === 1) return print(decision(p, a, cmd));
+  if (cmd === 'resolve' && args.length === 1) return print(resolve(p, a));
   if (cmd === 'info' && !args.length) return print({ ...p, target: target(p) });
   if (['list', 'inbox'].includes(cmd) && !args.length) return print(messages(p, cmd === 'inbox'));
   if (cmd === 'read' && args.length === 1) return print(read(p, a));

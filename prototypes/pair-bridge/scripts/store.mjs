@@ -61,7 +61,7 @@ export function loadAll({ root, topic }) {
             feature === topic &&
             typeof time === 'string' &&
             new Date(time).toISOString() === time &&
-            (['reply', 'question'].includes(kind)
+            (['reply', 'question', 'resolve', 'accept'].includes(kind)
               ? isId(ref)
               : ['ask', 'handoff'].includes(kind) && ref === null),
           '格式异常'

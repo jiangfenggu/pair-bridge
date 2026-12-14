@@ -16,3 +16,5 @@ coverage/
 *.key
 .DS_Store
 Thumbs.db
+
+/资料/

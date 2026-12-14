@@ -49,15 +49,27 @@ try {
   const state = run('ui', 'thread', a2);
   assert.equal(state.root, h);
   assert.equal(state.records.length, 5);
-  assert.equal(state.development, 'needs_confirmation');
+  // 收到答复不等于解决：两条答复都还待提问方确认。
+  assert.equal(state.development, 'unanswered');
+  assert.deepEqual(state.pending, [q1, q2]);
+  console.log('前端同事：两条答复都确认解决了，准备开工。');
+  run('ui', 'resolve', a1);
+  run('ui', 'resolve', a2);
+  const ready = run('ui', 'thread', h);
+  assert.equal(ready.development, 'needs_confirmation');
+  assert.equal(ready.pending.length, 0);
   console.log('前端同事：确认开始开发。此处模拟人工确认。');
   run('ui', 'approve', h);
   run('ui', 'start', h);
-  line('ui', 'reply', '联调结论示例：已区分 0 和 null，0 显示 0.00，null 显示占位符。', h);
+  line('ui', 'reply', '联调结论示例：已区分 0 和 null，0 显示 0.00，null 显示占位符。只跑了本地样例，真实接口未测。', h);
+  // 提交结果不等于验收结束：等约定验收人确认。
+  assert.equal(run('api', 'thread', h).development, 'awaiting_acceptance');
+  console.log('后端同事（验收人）：确认验收，结束本次交接。');
+  run('api', 'accept', h);
   assert.equal(run('api', 'thread', h).development, 'closed');
   assert.equal(run('ui', 'inbox').messages.length, 0);
   assert.equal(run('api', 'inbox').messages.length, 0);
-  console.log('通过。同一交接，两轮直接问答，一次开工确认。');
+  console.log('通过。同一交接，两轮直接问答，确认解决，一次开工确认，最后验收。');
 } finally {
   if (
     path.dirname(dir) === path.resolve(os.tmpdir()) &&

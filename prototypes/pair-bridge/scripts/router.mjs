@@ -101,6 +101,8 @@ function mark(p, id, tag) {
 }
 function incoming(p, row, rows) {
   if (row.from === p.me) return false;
+  // resolve / accept 是状态记录，不是待处理任务，不触发通知。
+  if (!['ask', 'handoff', 'question', 'reply'].includes(row.kind)) return false;
   const root = rootOf(rows, row);
   if (!root) return false;
   if (root.kind === 'handoff' && root.replies.length && row.ref !== root.id) return false;
@@ -117,7 +119,13 @@ export function messages(p, inbox = false) {
       ...r,
       root: root.id,
       respondsTo: rows.find((x) => x.id === r.ref)?.kind,
-      state: incoming(p, r, rows) ? status(p, r.id) : r.kind === 'reply' ? 'unmatched' : 'answered',
+      state: incoming(p, r, rows)
+        ? status(p, r.id)
+        : r.kind === 'reply'
+        ? 'unmatched'
+        : ['resolve', 'accept'].includes(r.kind)
+        ? 'record'
+        : 'answered',
     };
   });
   return {
